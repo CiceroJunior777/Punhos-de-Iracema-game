@@ -46,8 +46,13 @@
     
   }
   // Sprite sheet original do personagem: 4 quadros de caminhada e 4 de salto/ataque.
-  const heroSheet=new Image();heroSheet.src='assets/iracema-hero.webp';
-  let spriteReady=false;heroSheet.onload=()=>{spriteReady=true};heroSheet.onerror=()=>{spriteReady=false;say('ERRO AO CARREGAR O PERSONAGEM')};
+  // Folha de sprites 4x2 já versionada em /assets. Cada quadro preserva
+  // o desenho original: primeira linha = caminhada; segunda = ação/salto.
+  const heroSheet=new Image();
+  heroSheet.src='assets/iracema-player-sprites.png';
+  let spriteReady=false;
+  heroSheet.onload=()=>{spriteReady=heroSheet.naturalWidth>0&&heroSheet.naturalHeight>0;};
+  heroSheet.onerror=()=>{spriteReady=false;say('NÃO FOI POSSÍVEL CARREGAR O PERSONAGEM')};
   function fighter(x,y,z,color,isEnemy=false,attack=0,jump=0,walkTime=0,moving=false,face=1){
     const scale=.72+z*.28;
     if(isEnemy){
@@ -62,16 +67,20 @@
       ctx.strokeStyle='#a9664b';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-14,-70);ctx.lineTo(-24,-49);ctx.stroke();ctx.beginPath();ctx.moveTo(14,-70);ctx.lineTo(attack>0?39:24,-(attack>0?62:49));ctx.stroke();
       ctx.fillStyle='#e7d9c6';ctx.beginPath();ctx.arc(attack>0?39:24,-(attack>0?62:49),7,0,Math.PI*2);ctx.fill();ctx.restore();return;
     }
-    const groundY=320+z*190, drawW=92*scale, drawH=267*scale;
+    const groundY=320+z*190;
+    const drawW=112*scale, drawH=149*scale;
     ctx.save();
-    ctx.fillStyle='#26313a55';ctx.beginPath();ctx.ellipse(x,groundY+2,drawW*.29,6*scale,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#26313a55';ctx.beginPath();ctx.ellipse(x,groundY+2,drawW*.30,6*scale,0,0,Math.PI*2);ctx.fill();
     if(spriteReady){
-      const stride=moving?Math.sin(walkTime*1.5)*2.5:0;
-      const attackLean=attack>0?Math.sin((.32-attack)/.32*Math.PI)*8:0;
-      ctx.translate(x+face*attackLean,groundY-jump+stride);
+      const fw=heroSheet.naturalWidth/4, fh=heroSheet.naturalHeight/2;
+      let col=0,row=0;
+      if(jump>0){row=1;col=1;}
+      else if(attack>0){row=1;col=Math.min(3,4-Math.ceil(attack/.32*4));}
+      else if(moving){row=0;col=Math.floor(walkTime/2.5)%4;}
+      const bob=moving&&jump===0?Math.abs(Math.sin(walkTime*1.25))*2:0;
+      ctx.translate(x,groundY-jump+bob);
       ctx.scale(face,1);
-      ctx.rotate(attack>0?-0.045: moving?Math.sin(walkTime*1.5)*.012:0);
-      ctx.drawImage(heroSheet,-drawW/2,-drawH,drawW,drawH);
+      ctx.drawImage(heroSheet,col*fw,row*fh,fw,fh,-drawW/2,-drawH,drawW,drawH);
     }
     ctx.restore();
   }
