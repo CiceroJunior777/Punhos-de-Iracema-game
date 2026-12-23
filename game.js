@@ -10,7 +10,7 @@
   const startScreen=document.getElementById('start-screen');
   const toast=document.getElementById('toast');
   function say(s){toast.textContent=s;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1400)}
-  function start(){if(!spriteReady){say('CARREGANDO PERSONAGEM...');return;}started=true;gameOver=false;player.hp=100;player.score=0;player.x=210;player.z=.5;enemies=[];startScreen.classList.add('hidden');say('DERROTE OS CAPANGAS!')}
+  function start(){started=true;gameOver=false;player.hp=100;player.score=0;player.x=210;player.z=.5;enemies=[];startScreen.classList.add('hidden');say('DERROTE OS CAPANGAS!')}
   document.getElementById('start-button').addEventListener('click',start);
   addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys.add(k);if(k==='j'&&started&&!gameOver&&player.attack<=0){player.attack=0.32;player.attackHit=false;}if(k==='enter'&&(!started||gameOver))start()});
   addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -49,10 +49,10 @@
   // Folha de sprites 4x2 já versionada em /assets. Cada quadro preserva
   // o desenho original: primeira linha = caminhada; segunda = ação/salto.
   const heroSheet=new Image();
-  heroSheet.src='assets/iracema-player-sprites.png';
+  heroSheet.src='/assets/iracema-player-sprites.png';
   let spriteReady=false;
   heroSheet.onload=()=>{spriteReady=heroSheet.naturalWidth>0&&heroSheet.naturalHeight>0;};
-  heroSheet.onerror=()=>{spriteReady=false;say('NÃO FOI POSSÍVEL CARREGAR O PERSONAGEM')};
+  heroSheet.onerror=()=>{spriteReady=false;console.error('Falha ao carregar /assets/iracema-player-sprites.png');};
   function fighter(x,y,z,color,isEnemy=false,attack=0,jump=0,walkTime=0,moving=false,face=1){
     const scale=.72+z*.28;
     if(isEnemy){
