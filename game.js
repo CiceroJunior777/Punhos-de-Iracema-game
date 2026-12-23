@@ -50,7 +50,7 @@
     }
     const stride=moving?Math.sin(walkTime):0,bob=moving?Math.abs(Math.sin(walkTime*2))*2:0;
     ctx.save();ctx.translate(x,y-jump-bob);ctx.scale(scale*face,scale);
-    ctx.fillStyle='#26313a55';ctx.beginPath();ctx.ellipse(0,jump*.45,27,7,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#26313a55';ctx.beginPath();ctx.ellipse(0,jump+bob,27,7,0,0,Math.PI*2);ctx.fill();
     const limb=(x1,y1,x2,y2,w,c)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()};
     // Pernas em movimento, bermuda cargo e sandálias azuis.
     limb(-8,-42,-12+stride*10,-15,10,'#a9664b');limb(9,-42,12-stride*10,-15,10,'#b97757');
