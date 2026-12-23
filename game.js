@@ -79,8 +79,13 @@
   }
   function draw(){
     ctx.clearRect(0,0,W,H);background();
-    const actors=[...enemies.map(e=>({x:e.x,z:e.z,fn:()=>fighter(e.x,320+e.z*190,e.z,'#6c4d82',true,e.hit)})),{x:player.x,z:player.z,fn:()=>fighter(player.x,320+player.z*190,player.z,'#202a3d',false,player.attack,player.jump,player.walkTime,player.moving,player.face)}].sort((a,b)=>a.z-b.z);
-    actors.forEach(a=>a.fn());
+    // A tela inicial deve exibir somente o cenário: não desenhe o fallback
+    // geométrico do jogador por trás do menu antes de iniciar a partida.
+    const actors=enemies.map(e=>({x:e.x,z:e.z,fn:()=>fighter(e.x,320+e.z*190,e.z,'#6c4d82',true,e.hit)}));
+    if(started){
+      actors.push({x:player.x,z:player.z,fn:()=>fighter(player.x,320+player.z*190,player.z,'#202a3d',false,player.attack,player.jump,player.walkTime,player.moving,player.face)});
+    }
+    actors.sort((a,b)=>a.z-b.z).forEach(a=>a.fn());
     // foreground graphic accents
     ctx.fillStyle='#182333';ctx.fillRect(0,0,W,5);
     if(gameOver){ctx.fillStyle='#111827bb';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 48px sans-serif';ctx.fillText('FIM DE JOGO',W/2,H/2);ctx.font='16px monospace';ctx.fillText('APERTE ENTER PARA TENTAR DE NOVO',W/2,H/2+38);ctx.textAlign='left'}
