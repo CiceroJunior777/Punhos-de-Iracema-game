@@ -10,7 +10,7 @@
   const startScreen=document.getElementById('start-screen');
   const toast=document.getElementById('toast');
   function say(s){toast.textContent=s;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1400)}
-  function start(){started=true;gameOver=false;player.hp=100;player.score=0;player.x=210;player.z=.5;enemies=[];startScreen.classList.add('hidden');say('DERROTE OS CAPANGAS!')}
+  function start(){if(!spriteReady){say('CARREGANDO PERSONAGEM...');return;}started=true;gameOver=false;player.hp=100;player.score=0;player.x=210;player.z=.5;enemies=[];startScreen.classList.add('hidden');say('DERROTE OS CAPANGAS!')}
   document.getElementById('start-button').addEventListener('click',start);
   addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys.add(k);if(k==='j'&&started&&!gameOver&&player.attack<=0){player.attack=0.32;player.attackHit=false;}if(k==='enter'&&(!started||gameOver))start()});
   addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -46,9 +46,8 @@
     
   }
   // Sprite sheet original do personagem: 4 quadros de caminhada e 4 de salto/ataque.
-  const heroSheet=new Image();heroSheet.src='assets/iracema-player-sprites.png';
-  let spriteReady=false;heroSheet.onload=()=>{spriteReady=true};
-  const FRAME_W=64,FRAME_H=85.5;
+  const heroSheet=new Image();heroSheet.src='assets/iracema-hero.webp';
+  let spriteReady=false;heroSheet.onload=()=>{spriteReady=true};heroSheet.onerror=()=>{spriteReady=false;say('ERRO AO CARREGAR O PERSONAGEM')};
   function fighter(x,y,z,color,isEnemy=false,attack=0,jump=0,walkTime=0,moving=false,face=1){
     const scale=.72+z*.28;
     if(isEnemy){
@@ -63,17 +62,16 @@
       ctx.strokeStyle='#a9664b';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-14,-70);ctx.lineTo(-24,-49);ctx.stroke();ctx.beginPath();ctx.moveTo(14,-70);ctx.lineTo(attack>0?39:24,-(attack>0?62:49));ctx.stroke();
       ctx.fillStyle='#e7d9c6';ctx.beginPath();ctx.arc(attack>0?39:24,-(attack>0?62:49),7,0,Math.PI*2);ctx.fill();ctx.restore();return;
     }
-    const frame=jump>0?4+(attack>0?2:Math.min(3,Math.floor((jump/110)*2))):(attack>0?3:(moving?Math.floor(walkTime/1.8)%4:0));
-    const groundY=320+z*190, drawW=FRAME_W*1.82*scale, drawH=FRAME_H*1.82*scale;
+    const groundY=320+z*190, drawW=92*scale, drawH=267*scale;
     ctx.save();
-    ctx.fillStyle='#26313a55';ctx.beginPath();ctx.ellipse(x,groundY+2,drawW*.22,6*scale,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#26313a55';ctx.beginPath();ctx.ellipse(x,groundY+2,drawW*.29,6*scale,0,0,Math.PI*2);ctx.fill();
     if(spriteReady){
-      const col=frame%4,row=Math.floor(frame/4);
-      ctx.translate(x,groundY-jump-drawH*.03);
+      const stride=moving?Math.sin(walkTime*1.5)*2.5:0;
+      const attackLean=attack>0?Math.sin((.32-attack)/.32*Math.PI)*8:0;
+      ctx.translate(x+face*attackLean,groundY-jump+stride);
       ctx.scale(face,1);
-      ctx.drawImage(heroSheet,col*FRAME_W,row*FRAME_H,FRAME_W,FRAME_H,-drawW/2,-drawH,drawW,drawH);
-    }else{
-      ctx.translate(x,groundY-jump);ctx.fillStyle='#242326';ctx.fillRect(-15,-110,30,105);ctx.fillStyle='#d9a27d';ctx.beginPath();ctx.arc(0,-125,17,0,Math.PI*2);ctx.fill();
+      ctx.rotate(attack>0?-0.045: moving?Math.sin(walkTime*1.5)*.012:0);
+      ctx.drawImage(heroSheet,-drawW/2,-drawH,drawW,drawH);
     }
     ctx.restore();
   }
