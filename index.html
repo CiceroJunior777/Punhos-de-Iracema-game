@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="Punhos de Iracema — uma aventura beat 'em up pelas ruas de Fortaleza.">
+  <title>Punhos de Iracema</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Punhos de Iracema, início">
+        <span class="brand-mark">PI</span>
+        <span><strong>PUNHOS</strong><small>DE IRACEMA</small></span>
+      </a>
+      <span class="chapter">FASE 01 <b>•</b> PRAIA DE IRACEMA</span>
+    </header>
+    <section class="game-panel" aria-label="Jogo Punhos de Iracema">
+      <div class="hud">
+        <div class="player-hud"><span class="portrait">PI</span><span><b>JOGADOR 1</b><small>VIDA</small><i class="life"><i id="health"></i></i></span></div>
+        <div class="score">PONTUAÇÃO <b id="score">000000</b></div>
+        <div class="stage">FASE <b>01 / 05</b></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="game" width="960" height="540" aria-label="Área de jogo. Use A e D para andar, W e S para se mover na profundidade, Espaço para pular e J para atacar."></canvas>
+        <div class="overlay" id="start-screen">
+          <div class="eyebrow">FORTALEZA • CEARÁ</div>
+          <h1>PUNHOS<br><em>DE IRACEMA</em></h1>
+          <p>A cidade é nossa. Bora recuperar.</p>
+          <button id="start-button">JOGAR AGORA <span>▶</span></button>
+          <small>PROTÓTIPO JOGÁVEL • VERSÃO 0.1</small>
+        </div>
+        <div class="toast" id="toast" aria-live="polite">DERROTE OS CAPANGAS!</div>
+      </div>
+      <footer class="controls">
+        <span><kbd>A</kbd><kbd>D</kbd> MOVER</span>
+        <span><kbd>W</kbd><kbd>S</kbd> PROFUNDIDADE</span>
+        <span><kbd>ESPAÇO</kbd> PULAR</span>
+        <span><kbd>J</kbd> SOCO</span>
+        <span class="mobile-hint">TOQUE NOS BOTÕES NA TELA</span>
+      </footer>
+    </section>
+    <footer class="site-footer"><span>UM JOGO INDEPENDENTE FEITO NO CEARÁ</span><span>© PUNHOS DE IRACEMA</span></footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
