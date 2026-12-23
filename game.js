@@ -14,6 +14,17 @@
   document.getElementById('start-button').addEventListener('click',start);
   addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys.add(k);if(k==='j'&&started&&!gameOver&&player.attack<=0){player.attack=0.32;player.attackHit=false;}if(k==='enter'&&(!started||gameOver))start()});
   addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+  // Controles por toque: segurou = movimento contínuo; soltou = para imediatamente.
+  document.querySelectorAll('.touch-controls [data-key]').forEach(button=>{
+    const key=button.dataset.key.toLowerCase();
+    const release=()=>keys.delete(key);
+    button.addEventListener('pointerdown',e=>{e.preventDefault();if(!started||gameOver)return;button.setPointerCapture?.(e.pointerId);keys.add(key);if(key==='j'&&player.attack<=0){player.attack=.32;player.attackHit=false}});
+    button.addEventListener('pointerup',release);
+    button.addEventListener('pointercancel',release);
+    button.addEventListener('lostpointercapture',release);
+    button.addEventListener('contextmenu',e=>e.preventDefault());
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear()});
   function polygon(points,fill,stroke='#182333',lw=3){ctx.beginPath();ctx.moveTo(...points[0]);for(let i=1;i<points.length;i++)ctx.lineTo(...points[i]);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.stroke()}
   function background(){
     const sky=ctx.createLinearGradient(0,0,0,330);sky.addColorStop(0,'#f28b69');sky.addColorStop(.55,'#f8b17b');sky.addColorStop(1,'#f6d09b');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
@@ -85,7 +96,7 @@
     if(player.vy){player.jump+=player.vy*dt;player.vy-=1050*dt;if(player.jump<0){player.jump=0;player.vy=0}}
     if(player.attack>0){player.attack=Math.max(0,player.attack-dt);if(!player.attackHit&&player.attack<.24){player.attackHit=true;for(const e of enemies){const inFront=(e.x-player.x)*player.face>0;if(inFront&&Math.abs(e.x-player.x)<92&&Math.abs(e.z-player.z)<.2){e.hit=.24;e.hp--;if(e.hp<=0){e.dead=true;player.score+=250;say('BOA! +250');}}}}}
     spawnClock-=dt;if(spawnClock<=0&&enemies.length<4){enemies.push({x:rand(560,900),y:390,z:rand(.12,.85),hp:2,hit:0,dead:false});spawnClock=rand(2.8,4.4)}
-    for(const e of enemies){e.hit=Math.max(0,e.hit-dt);if(e.dead)continue;const diff=player.x-e.x;if(Math.abs(diff)>42)e.x+=Math.sign(diff)*65*dt;else if(Math.abs(e.z-player.z)<.22&&Math.random()<dt*.8&&player.inv<=0){player.hp=Math.max(0,player.hp-8);player.inv=.6;say('EI! CUIDADO!')}}
+    for(const e of enemies){e.hit=Math.max(0,e.hit-dt);if(e.dead)continue;const diff=player.x-e.x;if(Math.abs(diff)>42)e.x+=Math.sign(diff)*65*dt;e.z+=clamp(player.z-e.z,-1,1)*dt*.32;if(Math.abs(diff)<=42&&Math.abs(e.z-player.z)<.22&&Math.random()<dt*.8&&player.inv<=0){player.hp=Math.max(0,player.hp-8);player.inv=.6;say('EI! CUIDADO!')}}
     enemies=enemies.filter(e=>!e.dead);
     player.inv=Math.max(0,player.inv-dt);
     if(player.hp<=0){gameOver=true;say('TENTE DE NOVO!')}
