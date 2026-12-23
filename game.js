@@ -49,10 +49,17 @@
   // Folha de sprites 4x2 já versionada em /assets. Cada quadro preserva
   // o desenho original: primeira linha = caminhada; segunda = ação/salto.
   const heroSheet=new Image();
-  heroSheet.src='/assets/iracema-player-sprites.png';
   let spriteReady=false;
+  let spriteAttempt=0;
+  const spritePaths=['assets/iracema-player-sprites.png','/assets/iracema-player-sprites.png'];
   heroSheet.onload=()=>{spriteReady=heroSheet.naturalWidth>0&&heroSheet.naturalHeight>0;};
-  heroSheet.onerror=()=>{spriteReady=false;console.error('Falha ao carregar /assets/iracema-player-sprites.png');};
+  heroSheet.onerror=()=>{
+    spriteReady=false;
+    spriteAttempt++;
+    if(spriteAttempt<spritePaths.length){heroSheet.src=spritePaths[spriteAttempt]+'?v=2feb009';}
+    else{console.error('Não foi possível carregar os sprites. Verifique o deploy e o caminho /assets/iracema-player-sprites.png');}
+  };
+  heroSheet.src=spritePaths[0]+'?v=2feb009';
   function fighter(x,y,z,color,isEnemy=false,attack=0,jump=0,walkTime=0,moving=false,face=1){
     const scale=.72+z*.28;
     if(isEnemy){
